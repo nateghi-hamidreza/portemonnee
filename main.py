@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
 
@@ -24,3 +24,4 @@ def get_expense(expense_id: int):
     for expense in expenses:
         if expense["id"] == expense_id:
             return expense
+    raise HTTPException(status_code=404, detail="Expense not found")
