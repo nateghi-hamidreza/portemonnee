@@ -15,6 +15,7 @@ expenses = [
     {"id": 2, "title": "Train ticket", "amount": 12.80, "category": "transport"},
     {"id": 3, "title": "Coffee", "amount": 3.75, "category": "food"},
 ]
+next_id = 4
 
 
 @app.get("/")
@@ -37,13 +38,15 @@ def get_expense(expense_id: int):
 
 @app.post("/expenses", status_code=201)
 def add_expense(new_expense: NewExpense):
+    global next_id
     expense = {
-        "id": len(expenses) + 1,
+        "id": next_id,
         "title": new_expense.title,
         "amount": new_expense.amount,
         "category": new_expense.category,
     }
     expenses.append(expense)
+    next_id = next_id + 1
     return expense
 
 
@@ -55,4 +58,13 @@ def update_expense(expense_id: int, new_data: NewExpense):
             expense["amount"] = new_data.amount
             expense["category"] = new_data.category
             return expense
+    raise HTTPException(status_code=404, detail="Expense not found")
+
+
+@app.delete("/expenses/{expense_id}", status_code=204)
+def delete_expense(expense_id: int):
+    for expense in expenses:
+        if expense["id"] == expense_id:
+            expenses.remove(expense)
+            return
     raise HTTPException(status_code=404, detail="Expense not found")
