@@ -45,3 +45,14 @@ def add_expense(new_expense: NewExpense):
     }
     expenses.append(expense)
     return expense
+
+
+@app.put("/expenses/{expense_id}")
+def update_expense(expense_id: int, new_data: NewExpense):
+    for expense in expenses:
+        if expense["id"] == expense_id:
+            expense["title"] = new_data.title
+            expense["amount"] = new_data.amount
+            expense["category"] = new_data.category
+            return expense
+    raise HTTPException(status_code=404, detail="Expense not found")
