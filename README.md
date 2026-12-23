@@ -7,6 +7,7 @@ A small API for tracking personal expenses. "Portemonnee" is Dutch for "wallet".
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+.venv/bin/python create_database.py
 .venv/bin/fastapi dev
 ```
 

@@ -1,3 +1,5 @@
+import sqlite3
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
@@ -18,6 +20,12 @@ expenses = [
 next_id = 4
 
 
+def connect():
+    connection = sqlite3.connect("portemonnee.db")
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
 @app.get("/")
 def read_root():
     return {"message": "Welcome to Portemonnee"}
@@ -25,15 +33,25 @@ def read_root():
 
 @app.get("/expenses")
 def list_expenses():
-    return expenses
+    connection = connect()
+    rows = connection.execute(
+        "SELECT id, title, amount_cents / 100.0 AS amount, category FROM expenses"
+    ).fetchall()
+    connection.close()
+    return [dict(row) for row in rows]
 
 
 @app.get("/expenses/{expense_id}")
 def get_expense(expense_id: int):
-    for expense in expenses:
-        if expense["id"] == expense_id:
-            return expense
-    raise HTTPException(status_code=404, detail="Expense not found")
+    connection = connect()
+    row = connection.execute(
+        "SELECT id, title, amount_cents / 100.0 AS amount, category FROM expenses WHERE id = ?",
+        (expense_id,),
+    ).fetchone()
+    connection.close()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Expense not found")
+    return dict(row)
 
 
 @app.post("/expenses", status_code=201)
