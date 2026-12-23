@@ -84,3 +84,16 @@ def delete_expense(expense_id: int):
     connection.close()
     if cursor.rowcount == 0:
         raise HTTPException(status_code=404, detail="Expense not found")
+
+
+@app.get("/totals")
+def list_totals():
+    connection = connect()
+    rows = connection.execute("""
+        SELECT category, SUM(amount_cents) / 100.0 AS total
+        FROM expenses
+        GROUP BY category
+        ORDER BY total DESC
+    """).fetchall()
+    connection.close()
+    return [dict(row) for row in rows]
