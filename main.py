@@ -24,11 +24,17 @@ def read_root():
 
 
 @app.get("/expenses")
-def list_expenses():
+def list_expenses(category: str | None = None):
     connection = connect()
-    rows = connection.execute(
-        "SELECT id, title, amount_cents / 100.0 AS amount, category FROM expenses"
-    ).fetchall()
+    if category is None:
+        rows = connection.execute(
+            "SELECT id, title, amount_cents / 100.0 AS amount, category FROM expenses"
+        ).fetchall()
+    else:
+        rows = connection.execute(
+            "SELECT id, title, amount_cents / 100.0 AS amount, category FROM expenses WHERE category = ?",
+            (category,),
+        ).fetchall()
     connection.close()
     return [dict(row) for row in rows]
 
