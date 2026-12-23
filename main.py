@@ -17,3 +17,10 @@ def read_root():
 @app.get("/expenses")
 def list_expenses():
     return expenses
+
+
+@app.get("/expenses/{expense_id}")
+def get_expense(expense_id: int):
+    for expense in expenses:
+        if expense["id"] == expense_id:
+            return expense
