@@ -2,7 +2,18 @@ from fastapi import FastAPI
 
 app = FastAPI()
 
+expenses = [
+    {"id": 1, "title": "Groceries", "amount": 42.50, "category": "food"},
+    {"id": 2, "title": "Train ticket", "amount": 12.80, "category": "transport"},
+    {"id": 3, "title": "Coffee", "amount": 3.75, "category": "food"},
+]
+
 
 @app.get("/")
 def read_root():
     return {"message": "Welcome to Portemonnee"}
+
+
+@app.get("/expenses")
+def list_expenses():
+    return expenses
