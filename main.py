@@ -1,6 +1,14 @@
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 app = FastAPI()
+
+
+class NewExpense(BaseModel):
+    title: str
+    amount: float
+    category: str
+
 
 expenses = [
     {"id": 1, "title": "Groceries", "amount": 42.50, "category": "food"},
@@ -25,3 +33,15 @@ def get_expense(expense_id: int):
         if expense["id"] == expense_id:
             return expense
     raise HTTPException(status_code=404, detail="Expense not found")
+
+
+@app.post("/expenses", status_code=201)
+def add_expense(new_expense: NewExpense):
+    expense = {
+        "id": len(expenses) + 1,
+        "title": new_expense.title,
+        "amount": new_expense.amount,
+        "category": new_expense.category,
+    }
+    expenses.append(expense)
+    return expense
